@@ -33,6 +33,21 @@ REACT_APP_SECONDARY_FIREBASE_MEASUREMENT_ID=
 - Desktop build: `npm run tauri:build` (produces native bundles in `src-tauri/target`)
 - Mobile scaffold: `npm run cap:sync` (after running `npm run build`, then `npx cap add ios|android` once)
 
+## Homepage (portfolio)
+
+The page at `/` is a static portfolio. It is plain HTML, CSS and JavaScript and loads neither React nor Firebase.
+
+- Markup: `public/index.html`, inside the `<template id="home-content">` block. A small script at the end of the file mounts it only when the path is `/`.
+- Styles, scripts and project stories: `public/portfolio/` (`style.css`, `projects.js`, `dome.js`, `flight.js`). Images, clips and fonts are in `public/portfolio/media` and `public/portfolio/fonts`.
+- Sections, in order: hero, Selected work, Meditation, Personal tools, About me, Experience. Meditation and Personal tools link to the app routes below.
+- Every other path loads the React app: `src/index.js` imports `src/renderTools.js` unless the path is `/`.
+- The previous landing page is still available at `/classic`.
+- Inside the app, anything that navigates to `/` (after sign-in, or an unknown path) reloads the document at the root so the static page takes over (`src/components/Splash/HomeRedirect.js`). Old `/chocolate/...` paths open the Chocolate Party story on the homepage.
+
+The tool pages share a slim bar (`src/components/Navigation/Navigation.js`) that links back to the homepage.
+
+Before publishing, see the review notes that came with the homepage content: captions, camp dates and permissions for photos and footage of other people still need a check.
+
 ## Usage tracking UI
 
 - Route: `/usage`

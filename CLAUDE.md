@@ -33,7 +33,11 @@ Optional secondary Firebase project keys (for write-only operations from other p
 
 ## Architecture
 
-**Multi-platform React app** (Web + Desktop via Tauri + Mobile via Capacitor) serving as a personal dashboard with meditation tracking, usage analytics, music studio, light cycle management, and equity tracking.
+**Multi-platform React app** (Web + Desktop via Tauri + Mobile via Capacitor) serving as a personal dashboard with meditation tracking, usage analytics, music studio, light cycle management, and equity tracking. The homepage at `/` is a separate static portfolio.
+
+### Homepage
+
+`/` is plain HTML/CSS/JS with no React or Firebase. The markup lives in `public/index.html` inside `<template id="home-content">` and is mounted only when the path is `/`; styles, scripts, project stories and media are in `public/portfolio/`. `src/index.js` loads the React app (`src/renderTools.js`) for every other path. To change homepage content, edit `public/index.html` (sections: hero, Selected work, Meditation, Personal tools, About me, Experience) and `public/portfolio/projects.js` (project dialogs). Do not load React or Firebase on this page.
 
 ### Firebase Layer
 
@@ -54,9 +58,15 @@ Route-level auth guards in `App.js`:
 
 ### Routing
 
-Routes are defined as constants in `src/constants/routes.js`. `App.js` uses React Router v6 with a `ShellLayout` providing `<Outlet />` for all routes except `/desktop-auth` (OAuth redirect handler for the desktop app, which lives outside the shell).
+Routes are defined as constants in `src/constants/routes.js`. `App.js` uses React Router v6 with a `ShellLayout` providing `<Outlet />` for all routes except `/desktop-auth` (OAuth redirect handler for the desktop app, which lives outside the shell). `ShellLayout` also renders the site bar (`src/components/Navigation/`), whose home link is a plain `<a href="/">` because the homepage is outside the router.
+
+Inside the router, `/` renders `HomeRedirect` (`src/components/Splash/`), which reloads the document at the root so the static homepage takes over. This is what happens after sign-in without a return path, after sign-up, and for unknown paths. `/chocolate/*` redirects to the Chocolate Party story on the homepage (`/#work/chocolate`). The original landing page (`SplashPage`, Vanta background) is kept at `/classic` and lazy-loaded.
+
+`RequireAuth` sends the requested path to `/signin` as router state (`from`), and sign-in returns there.
 
 The Music page (`/music`) is lazy-loaded with a Suspense boundary.
+
+Tests that render lazy routes need `act()` (see `App.test.js`); the installed Testing Library predates React 18.
 
 ### Desktop Auth Flow
 
