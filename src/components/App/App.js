@@ -14,12 +14,14 @@ import DesktopAuthPage from '../Session/DesktopAuthPage.js';
 // Remaining pages
 import MeditationPage from '../Meditation/MainPage.js';
 import UsagePage from '../Usage/UsagePage.js';
-import SplashPage from '../Splash/SplashPage.js';
+import HomeRedirect from '../Splash/HomeRedirect.js';
 import LightCyclePage from '../LightCycle/LightCyclePage.js';
 import EquityPage from '../Equity/EquityPage.js';
 import WeddingPage from '../Wedding/WeddingPage.js';
 
 const MusicPage = lazy(() => import('../Music/MusicPage.js'));
+// The original landing page (Vanta + three.js) now lives at /classic.
+const SplashPage = lazy(() => import('../Splash/SplashPage.js'));
 
 const ShellLayout = () => (
     <div className="app-container">
@@ -64,7 +66,17 @@ const App = () => (
         <Routes>
             <Route path={ROUTES.DESKTOP_AUTH} element={<DesktopAuthPage />} />
             <Route element={<ShellLayout />}>
-                <Route path={ROUTES.LANDING} element={<SplashPage />} />
+                {/* "/" is the static portfolio in public/index.html; see HomeRedirect. */}
+                <Route path={ROUTES.LANDING} element={<HomeRedirect />} />
+                <Route
+                    path={ROUTES.CLASSIC}
+                    element={(
+                        <Suspense fallback={<RouteLoader label="Loading..." />}>
+                            <SplashPage />
+                        </Suspense>
+                    )}
+                />
+                <Route path={`${ROUTES.CHOCOLATE}/*`} element={<HomeRedirect hash="#work/chocolate" />} />
                 <Route path={ROUTES.SIGNUP} element={<RedirectIfAuthed><SignUpPage /></RedirectIfAuthed>} />
                 <Route path={ROUTES.SIGNIN} element={<RedirectIfAuthed><SignInWithFirebase /></RedirectIfAuthed>} />
                 <Route path={ROUTES.USAGE} element={<RequireAuth><UsagePage /></RequireAuth>} />

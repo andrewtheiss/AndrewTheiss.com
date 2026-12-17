@@ -1,4 +1,8 @@
 export const LANDING = '/';
+// The original animated landing page, kept after the portfolio took over "/".
+export const CLASSIC = '/classic';
+// Old chocolate app paths now open the Chocolate Party story on the homepage.
+export const CHOCOLATE = '/chocolate';
 export const LOGIN = '/login';
 export const LOGOUT = '/logout';
 

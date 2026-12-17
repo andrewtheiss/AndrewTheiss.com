@@ -70,6 +70,10 @@ export const SplashPage = () => {
         <div className="hero-image" style={{ backgroundImage: `url(${process.env.PUBLIC_URL}/me.png)` }}></div>
       </div>
       <div className="splash-cta-bar">
+        {/* Plain anchor: "/" is the static portfolio, outside the React router. */}
+        <a href={ROUTES.LANDING} className="splash-cta-btn">
+          Portfolio
+        </a>
         <Link to={ROUTES.MEDITATION} className="splash-cta-btn">
           Meditation
         </Link>
