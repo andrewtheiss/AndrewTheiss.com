@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>When does a transformer learn? · Project Strata</title>
+<style>
+:root{--ink:#152c34;--muted:#4a6066;--paper:#f7f7f0;--white:#fffef9;--line:#c5d0c4;--teal:#11614f;--pale:#e9f4ec;--blue:#285570;--peach:#f8ede0;--mono:ui-monospace,'Courier New',monospace;--body:'Atkinson Hyperlegible Next','Segoe UI',system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.48}main{max-width:1080px;margin:auto;padding:36px clamp(14px,4vw,56px) 42px}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:normal;line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(2.55rem,5.8vw,4.2rem);max-width:900px}h2{font-size:clamp(1.6rem,3.3vw,2.15rem)}h3{font-size:1rem}a{color:var(--teal)}.mast{border-top:4px solid var(--teal);padding:14px 0 0}.mast p:first-child{font-size:.8rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;color:var(--teal)}.intro{color:var(--muted);margin:12px 0 22px;font-size:1.06rem;max-width:780px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.panel{padding:clamp(17px,2.5vw,26px);border:1px solid var(--line);border-radius:12px;background:var(--white)}.panel p,.small{font-size:.95rem}.panel h2+p,.prompt{margin-top:9px}.panel .desc{color:var(--muted);margin:8px 0 16px}.section{margin-top:18px}.pill{font:600 .9rem var(--mono);color:var(--teal)}button,select{font:inherit}button,summary,select{cursor:pointer}button{border-radius:7px;border:1px solid #68877a;padding:8px 12px;background:var(--white);color:var(--teal);font-weight:650}button:hover:not(:disabled){background:var(--pale)}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #bd590d;outline-offset:3px}select{padding:5px 7px;border:1px solid #889d91;border-radius:5px;background:var(--white);color:var(--ink);font-size:.96rem}button:disabled{opacity:1;color:#5c6964;background:#f3f3ed;border-color:#d3d9d1;cursor:default}button.next{background:var(--teal);color:#fff;border-color:var(--teal)}button.next:hover{background:#094b3e}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border-bottom:1px solid var(--line);text-align:left;padding:8px 7px;vertical-align:top}thead th{color:var(--muted);font-size:.77rem;font-weight:700;letter-spacing:.02em}th:first-child,td:first-child{padding-left:0}td:last-child,th:last-child{padding-right:0}.fixture{margin:12px 0}.fixture code{font:600 .88rem var(--mono)}code,samp,var{font-family:var(--mono);font-style:normal}code{overflow-wrap:anywhere}.state{margin:14px 0;padding:11px 12px;border-left:3px solid var(--teal);background:var(--pale)}.controls{display:flex;gap:13px;flex-wrap:wrap;align-items:flex-end;margin:12px 0 15px}.controls label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;font-weight:650;color:var(--muted)}.steps{display:grid;grid-template-columns:1fr 1fr;gap:7px}.steps button{text-align:left;font-size:.9rem}.meter-grid{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.meter-grid>div{border-top:1px solid var(--line);padding-top:5px}.meter-grid dt{font-size:.78rem;color:var(--muted)}.meter-grid dd{font:600 clamp(.86rem,1.65vw,1.08rem) var(--mono);margin:2px 0 0;white-space:nowrap}.notes{color:var(--muted);margin:8px 0}.result-table th:first-child{min-width:6.4rem}td.num{font-family:var(--mono);font-size:.86rem;font-variant-numeric:tabular-nums}.well{background:#eff3e9;border:1px solid var(--line);border-radius:7px;padding:10px 13px;margin-top:12px}.run-status{margin-top:11px;min-height:2.8em}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.actions button{font-size:.84rem;padding:5px 10px}.table-wrap{overflow:auto}.table-wrap:focus-visible{outline:2px solid var(--teal)}.log td:first-child{font-weight:600}.log tr.wh{background:var(--pale)}.log .pending td{color:#69776e}.below{margin-top:15px}.below p,.below li{font-size:.96rem}.below details{padding:12px 0;border-bottom:1px solid var(--line)}summary{font-weight:700;color:var(--teal)}details p,details ul,details ol{margin:8px 0 0}details li+li{margin-top:5px}.formulas{font: .9rem/1.6 var(--mono);overflow-wrap:anywhere}.dim{color:var(--muted)}.legend{font-size:.85rem!important;color:var(--muted);margin:7px 0}noscript{display:block;border:2px solid #995031;padding:15px;margin-bottom:15px}.inline-source{font-size:.83rem;color:var(--muted);margin-top:14px}footer{margin-top:18px;font-size:.87rem;color:var(--muted)}
+.viz{margin-top:14px}.viz-row{margin:6px 0}.viz-label{display:flex;justify-content:space-between;font-size:.85rem;gap:10px}.viz-label output{font-family:var(--mono);font-variant-numeric:tabular-nums}.track{position:relative;height:8px;border-radius:3px;background:#cbd7d0;overflow:hidden}.track::after{content:'';position:absolute;left:50%;height:8px;width:1px;background:#39463f}.bar{height:100%;width:0;background:#296652}.bar.token{background:#39637d}.track.await{background:#e3e7df}.track.await::after{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:735px){main{padding-top:18px}.grid{grid-template-columns:1fr}.section,.below{margin-top:12px}.controls{gap:10px}.mast .intro{margin-bottom:15px}}@media(max-width:470px){table{font-size:.85rem}.log td,.log th{padding:6px 3px}.log td.num{font-size:.79rem}.panel{padding:15px}.result-table th,.result-table td{padding:6px 3px}.result-table th:first-child{min-width:0}.meter-grid{gap:4px}}@media print{body,main,.panel{background:white}main{padding:0}button,select,.actions{display:none}.grid{grid-template-columns:1fr 1fr}h1{font-size:30pt}.panel{padding:10px;break-inside:avoid}}
+
+@media screen and (prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#edf4f0;--muted:#b2c8c3;--paper:#12201f;--white:#182c29;--line:#46615a;--teal:#8ed4bc;--pale:#233d35;--blue:#a8cde8;--peach:#3a3329}
+button.next{background:#a9dfc9;color:#102c24;border-color:#a9dfc9}button.next:hover{background:#c6efdd}button:disabled{background:#172a25;color:#95ada3;border-color:#40544c}.well{background:#25372f}.log .pending td{color:#a6b6ad}.track{background:#41584f}.track.await{background:#354940}.track::after{background:#e1ebe0}.bar{background:#84d3a7}.bar.token{background:#8bbfdc}
+}
+@media(max-width:350px){main{padding-inline:8px}.panel.section{padding-inline:6px}}
+.phone-note{display:none}@media(max-width:470px){.phone-note{display:inline}}
+</style>
+</head>
+<body>
+<main>
+<header class="mast"><p>Project Strata · Teacher lab</p><h1>When does a transformer learn?</h1><p class="intro">Follow one trainable number through a prediction, an error, and an update. Then send a different prompt through the same head and see which numbers change.</p></header>
+<noscript>Enable JavaScript to run the experiment. The model description and worked example below are readable offline without scripts.</noscript>
+<div class="grid">
+<section class="panel" aria-labelledby="fixture-title"><h2 id="fixture-title">One head, two positions</h2><p class="desc">At the second position, a causal head can see the earlier token and itself. Its query feature is <var>x = +1</var> for prompt A and <var>x = −1</var> for prompt B. Training uses A.</p>
+<table class="fixture"><caption class="dim" style="text-align:left;font-weight:650">Fixed numbers supplied by the fixture</caption><thead><tr><th scope="col">Position in prompt</th><th scope="col">Key <var>k</var></th><th scope="col">Value <var>v</var></th></tr></thead><tbody><tr><th scope="row">Earlier token</th><td><code>1</code></td><td><code>+1</code></td></tr><tr><th scope="row">Current token</th><td><code>0</code></td><td><code>−1</code></td></tr></tbody></table>
+<p>The query is <var>q = x × w</var>. The shared query projection <var>w</var> is the only adjustable number. The head scores each visible position with <var>q × k</var>, applies softmax, and mixes the two values.</p><p class="state">A fixed readout turns the mix <var>m</var> into two vocabulary logits, <var>[m, 0]</var> for red and blue. A second softmax converts those logits into token probabilities.</p>
+<p class="dim small">The position weights answer “where do I read?” The token probabilities answer “what comes next?”</p>
+<div class="viz" aria-label="Most recent prediction for prompt A"><h3>Most recent prediction for A</h3><div class="viz-row"><div class="viz-label"><span>Earlier position’s attention</span><output id="attention-label">—</output></div><div class="track await" id="attention-track" aria-hidden="true"><div class="bar" id="attention-bar"></div></div></div><div class="viz-row"><div class="viz-label"><span>Red token’s probability</span><output id="red-label">—</output></div><div class="track await" id="red-track" aria-hidden="true"><div class="bar token" id="red-bar"></div></div></div></div></section>
+<section class="panel" aria-labelledby="run-title"><h2 id="run-title">Make one update</h2><p class="desc">Predict which operation will first move <var>w</var>. Click each in order and check your prediction against the record.</p>
+<div class="controls"><label>Target for prompt A<select id="target"><option value="1">Red</option><option value="0">Blue</option></select></label><label>Learning rate<select id="lr"><option value="0.4">0.4</option><option value="1">1.0</option><option value="0">0.0 (control)</option></select></label></div>
+<div class="steps" aria-label="Operations"><button id="forward" type="button">1. Forward</button><button id="backward" type="button">2. Backward</button><button id="step" type="button">3. Optimizer step</button><button id="infer" type="button">4. Test two prompts</button></div>
+<dl class="meter-grid"><div><dt>Parameter <var>w</var></dt><dd id="weight">0.000000</dd></div><div><dt>Gradient buffer</dt><dd id="gradient">empty</dd></div><div><dt>Updates applied</dt><dd id="count">0</dd></div></dl>
+<p id="status" class="run-status" role="status" aria-live="polite" aria-atomic="true">Ready to score prompt A. The initial weight is zero.</p><div class="actions"><button id="again" type="button" disabled>Repeat from this weight</button><button id="reset" type="button">Reset weight to zero</button></div></section></div>
+<section class="panel section" aria-labelledby="rec-title"><h2 id="rec-title">Follow the numbers</h2><p class="desc">Each row records one operation. The two probabilities shown are the attention paid to the earlier position and the probability assigned to the red token. Loss is measured against the selected training target.</p>
+<div class="table-wrap" role="region" aria-label="Operation record" tabindex="0"><table class="log"><thead><tr><th scope="col">Operation</th><th scope="col">Weight after</th><th scope="col">Earlier attention</th><th scope="col">P(red)</th><th scope="col">Loss</th></tr></thead><tbody id="record"></tbody></table></div><p class="legend">A dash means the operation makes no forward prediction. Step 4 reruns the model with the updated weight. <span class="phone-note">This table rounds values to three decimal places on small screens.</span></p>
+<div class="well" id="probe"><strong>Prediction before inference</strong><p>After training toward red at a positive learning rate, how should P(red) move for prompt A? What happens if only the prompt’s query feature changes sign?</p></div></section>
+<section class="panel below" aria-labelledby="investigate"><h2 id="investigate">Explain what moved</h2>
+<details><summary>Where does the gradient come from?</summary><p>The gradient tells how the loss would change for a small increase in <var>w</var>. For red set <var>y = 1</var>. For blue set <var>y = 0</var>. Let <var>a</var> be the earlier position’s attention and <var>p</var> the probability of red.</p><p class="formulas">q = x × w<br>a = exp(q) / (exp(q) + 1)<br>m = a × (+1) + (1 − a) × (−1) = 2a − 1<br>p = exp(m) / (exp(m) + 1)<br>L = −ln(probability of the target)<br>∂L/∂w = (p − y) × 2 × a × (1 − a) × x</p><p>Read those last factors from left to right. The loss sends back a signal through the red logit, the value mix, the attention softmax, and the query projection. The optimizer applies <var>w ← w − learningRate × gradient</var>.</p><p class="well" id="gradcheck">After Backward, the lab checks the derivative against two nearby forward passes using <var>h = 0.00001</var>.</p></details>
+<details><summary>Work the default example by hand</summary><p>Start at <var>w = 0</var> with red as the target and a learning rate of <var>0.4</var>. Both positions receive attention <var>0.5</var>, so their values cancel. Both token probabilities are <var>0.5</var> and loss is <var>−ln(0.5) ≈ 0.693147</var>.</p><p>The gradient is <var>(0.5 − 1) × 2 × 0.5 × 0.5 × 1 = −0.25</var>. Backward writes that number to the gradient buffer. The optimizer then computes <var>0 − 0.4 × (−0.25) = 0.1</var>. On a fresh forward pass, P(red) is about <var>0.5125</var> on A and <var>0.4875</var> on B.</p></details>
+<details><summary>Try two controls, then connect to Java</summary><ol><li>Reset and select learning rate zero. Predict the sign of the gradient and whether either prompt’s probability will move. Backward still measures a slope. A zero multiplier makes the update zero.</li><li>Reset, select blue, and restore the learning rate to 0.4. Which sign changes first? The stored gradient reverses, the step moves the weight in the opposite direction, and a new forward pass changes the attention mix.</li><li>In Chapter 8, find the matrix that produces queries. In Chapter 10, trace a training window to <code>forwardBackward</code>, then to <code>optimizer.step()</code>. In your own Java code, copy a parameter’s values before the window, compare them after the backward pass, and compare again after the step.</li></ol></details>
+<details><summary>How confident can this tiny model become?</summary><p>Try repeating the same update. The mix is a weighted average of +1 and −1, so it stays between those values. Even if all attention went to the earlier token, the two logits would be [1, 0], and P(red) would be about 0.7311. Additional training can move the model toward that ceiling. A trainable vocabulary readout would let it change the scale of the logits too.</p></details>
+<details><summary>What carries over to our transformer?</summary><p>This fixture holds key and value projections, features, and vocabulary readout fixed. It uses one query coordinate, one supervised position, and plain gradient descent. At head width one the usual score divisor is <var>√1 = 1</var>. The opposite prompt is a controlled intervention on that one feature. Its target is unspecified.</p><p>The Java model learns embeddings, projection matrices, feed-forward weights, and a vocabulary readout across many positions. A shared projection can receive gradient contributions from many token occurrences. The causal mask fixes which positions can contribute to each prediction. A held-out evaluation is a separate experiment that asks whether the learned weights improve predictions on unseen documents.</p></details>
+</section><footer>Project Strata · MiniGPT chapters 6, 8, and 10</footer></main>
+<script>
+(()=>{
+'use strict';
+const byId = id => document.getElementById(id);
+const names=['Forward · A','Backward · A','Optimizer step','Inference · A','Inference · B'];
+const controls=['forward','backward','step','infer'];
+const fmt=n=> (Math.abs(n)<0.0000005?0:n).toFixed(6);
+const fields=['w','a','p','l'];
+let weight=0, updates=0, phase=0, cache=null, gradient=null, base=0, history=[], target=1, rate=0.4;
+function model(w,x,y){
+  const q=x*w;
+  const a=1/(1+Math.exp(-q));
+  const m=2*a-1;
+  const p=1/(1+Math.exp(-m));
+  const l=-Math.log(y===1?p:1-p);
+  return {q,a,m,p,l};
+}
+function recordFor(w, pass, withLoss=true){return {w,a:pass?.a,p:pass?.p,l:withLoss?pass?.l:null};}
+function plot(pass){
+  for(const [name,value] of [['attention',pass?.a],['red',pass?.p]]){
+    byId(name+'-label').textContent=value==null?'—':(100*value).toFixed(2)+'%';
+    byId(name+'-track').classList.toggle('await',value==null);
+    byId(name+'-bar').style.width=value==null?'0%':(100*value)+'%';
+  }
+}
+const phoneLayout=window.matchMedia('(max-width: 470px)');
+phoneLayout.addEventListener('change',updateTable);
+function updateTable(){
+  const body=byId('record');body.replaceChildren();
+  for(const [index,name] of names.entries()){
+    const tr=document.createElement('tr');const entry=history[index];
+    if(!entry)tr.className='pending';else if(index===2)tr.className='wh';
+    const label=document.createElement('th');label.scope='row';label.textContent=name;tr.appendChild(label);
+    for(const key of fields){
+      const td=document.createElement('td');
+      td.className='num';
+      const value=entry?.[key];
+      if(value==null){
+        td.textContent='—';
+      }else{
+        td.textContent=phoneLayout.matches?(Math.abs(value)<0.0005?0:value).toFixed(3):fmt(value);
+        td.title=fmt(value);
+      }
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+}
+function draw(message){
+ byId('weight').textContent=fmt(weight);byId('gradient').textContent=gradient===null?'empty':fmt(gradient);byId('count').textContent=updates;
+ controls.forEach((id,i)=>{const b=byId(id);b.disabled=phase!==i;b.classList.toggle('next',phase===i);});
+ byId('target').disabled=phase!==0;byId('lr').disabled=phase!==0;byId('again').disabled=phase!==4;
+ byId('status').textContent=message;updateTable();
+}
+function startRound(){
+ phase=0;gradient=null;cache=null;base=weight;history=[];plot(null);
+ byId('probe').innerHTML='<strong>Prediction before inference</strong><p>After training toward red at a positive learning rate, how should P(red) move for prompt A? What happens if only the prompt’s query feature changes sign?</p>';
+ byId('gradcheck').textContent='After Backward, the lab checks the derivative against two nearby forward passes using h = 0.00001.';
+ draw(updates===0?'Ready to score prompt A. The initial weight is zero.':'The gradient buffer is clear. The next example starts from the weight saved by the previous step.');
+}
+byId('forward').onclick=()=>{
+ if(phase!==0)return;target=Number(byId('target').value);rate=Number(byId('lr').value);base=weight;cache=model(weight,1,target);plot(cache);history.push(recordFor(weight,cache));phase=1;
+ draw('Forward saved the position weights and the prediction for the backward calculation. Training loss is '+fmt(cache.l)+'. The parameter still equals '+fmt(weight)+'.');
+};
+byId('backward').onclick=()=>{
+ if(phase!==1)return;gradient=(cache.p-target)*2*cache.a*(1-cache.a);const h=.00001;const numeric=(model(base+h,1,target).l-model(base-h,1,target).l)/(2*h);
+ byId('gradcheck').textContent='For this update, the backward gradient is '+fmt(gradient)+'. The central difference [L(w + h) − L(w − h)] / (2h) is '+fmt(numeric)+'. Absolute difference is '+Math.abs(numeric-gradient).toExponential(2)+'.';
+ history.push(recordFor(weight,null));phase=2;draw('Backward filled the gradient buffer with '+fmt(gradient)+'. The parameter still equals '+fmt(weight)+'.');
+};
+byId('step').onclick=()=>{
+ if(phase!==2)return;weight=base-rate*gradient;updates++;history.push(recordFor(weight,null));phase=3;
+ draw('The optimizer applied '+fmt(base)+' − ('+rate+' × '+fmt(gradient)+') = '+fmt(weight)+'. The weight change was '+fmt(weight-base)+'. Rerun the model to observe its predictions.');
+};
+byId('infer').onclick=()=>{
+ if(phase!==3)return;const a=model(weight,1,target), b=model(weight,-1,target);plot(a);history.push(recordFor(weight,a),recordFor(weight,b,false));phase=4;
+ byId('probe').replaceChildren();const title=document.createElement('strong');title.textContent='Same weights, two prompts';const p=document.createElement('p');p.textContent='Prompt A gives q = '+fmt(a.q)+' and P(red) = '+fmt(a.p)+'. Changing x from +1 to −1 gives q = '+fmt(b.q)+' and P(red) = '+fmt(b.p)+' on B. Both used w = '+fmt(weight)+'. B has no training label, so its loss is blank.';byId('probe').append(title,p);
+ draw('Inference scored both prompts without writing a gradient or applying an update. The buffer still shows the last training gradient. Compare prompt A with its original forward pass.');
+};
+byId('again').onclick=event=>{
+ if(phase!==4)return;
+ startRound();
+ if(event.detail===0)byId('target').focus();
+};
+byId('reset').onclick=event=>{
+ weight=0;updates=0;startRound();
+ if(event.detail===0)byId('target').focus();
+};
+startRound();
+})();
+</script>
+</body>
+</html>
