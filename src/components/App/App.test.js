@@ -18,6 +18,16 @@ jest.mock('../Splash/staticHome', () => ({
   goToStaticHome: jest.fn(),
 }));
 
+// Stand-ins for pages that would otherwise talk to Firestore.
+jest.mock('../Usage/UsagePage', () => ({
+  __esModule: true,
+  default: () => <div>Mock Usage</div>,
+}));
+jest.mock('../Meditation/MainPage', () => ({
+  __esModule: true,
+  default: () => <div>Mock Meditation</div>,
+}));
+
 const signedOutFirebase = {
   onAuthStateChanged: (callback) => {
     callback(null);
@@ -77,3 +87,44 @@ test.each(['/usage', '/light-cycle', '/wedding'])(
     expect(goToStaticHome).not.toHaveBeenCalled();
   }
 );
+
+test('returns to the requested page once signed in', async () => {
+  let notify;
+  const firebase = {
+    ...signedOutFirebase,
+    onAuthStateChanged: (callback) => {
+      notify = callback;
+      callback(null);
+      return () => { };
+    },
+  };
+  await renderAt('/usage', firebase);
+  expect(window.location.pathname).toBe('/signin');
+
+  await act(async () => {
+    notify({ email: 'someone@example.com' });
+  });
+  expect(await screen.findByText(/mock usage/i)).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/usage');
+  expect(goToStaticHome).not.toHaveBeenCalled();
+});
+
+test('signed-in visitors who open /signin directly still land on meditation', async () => {
+  const firebase = {
+    ...signedOutFirebase,
+    onAuthStateChanged: (callback) => {
+      callback({ email: 'someone@example.com' });
+      return () => { };
+    },
+  };
+  await renderAt('/signin', firebase);
+  expect(await screen.findByText(/mock meditation/i)).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/meditation');
+});
+
+test('tool pages carry the site bar with a link back to the homepage', async () => {
+  await renderAt('/signin');
+  const bar = screen.getByRole('navigation', { name: /site/i });
+  expect(bar.querySelector('a[href="/"]')).toBeInTheDocument();
+  expect(bar.querySelector('a[href="/meditation"]')).toBeInTheDocument();
+});

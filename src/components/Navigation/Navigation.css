@@ -60,3 +60,87 @@
     gap: 10px;
   }
 }
+/* Site bar: sits in the top padding of .app-container, above the page shell. */
+.site-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  padding: 0 clamp(16px, 2.4vw, 34px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1332px;
+  margin: 0 auto;
+  font-size: 0.92rem;
+  color: #cfe3e0;
+}
+
+.site-bar a {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+
+.site-bar a:hover,
+.site-bar a.active {
+  color: #abf2da;
+}
+
+.site-bar a:focus-visible {
+  outline: 2px solid #f1a443;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.site-bar-home {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+}
+
+.site-bar-home img {
+  display: block;
+}
+
+.site-bar-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 28px);
+  white-space: nowrap;
+}
+
+.site-bar-links a.active {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 768px) {
+  .site-bar {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 0.86rem;
+  }
+
+  .site-bar-home img {
+    width: 26px;
+    height: 21px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-bar-home span {
+    display: none;
+  }
+
+  .site-bar-links {
+    gap: 14px;
+  }
+}

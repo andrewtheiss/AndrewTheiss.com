@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { withFirebase } from '../Firebase';
 import * as ROUTES from '../../constants/routes';
 
@@ -15,8 +15,11 @@ const INITIAL_STATE = {
   error: null,
 };
 
-const SignInFormBase = ({ firebase, navigate }) => {
+const SignInFormBase = ({ firebase, navigate, returnTo }) => {
   const [state, setState] = useState({ ...INITIAL_STATE });
+  // A guarded page (see RequireAuth) passes its path along; go back there after
+  // sign-in. Otherwise head to the homepage as before.
+  const afterSignIn = returnTo || ROUTES.LANDING;
   const isDesktopShell = firebase?.isDesktopShell?.() || false;
 
   const handleGoogleLogin = async () => {
@@ -26,7 +29,7 @@ const SignInFormBase = ({ firebase, navigate }) => {
       } else {
         await firebase.doGoogleSignIn();
       }
-      navigate(ROUTES.LANDING);
+      navigate(afterSignIn);
     } catch (error) {
       setState((s) => ({ ...s, error }));
     }
@@ -39,7 +42,7 @@ const SignInFormBase = ({ firebase, navigate }) => {
       } else {
         await firebase.doGoogleRedirect();
       }
-      navigate(ROUTES.LANDING);
+      navigate(afterSignIn);
     } catch (error) {
       setState((s) => ({ ...s, error }));
     }
@@ -56,7 +59,7 @@ const SignInFormBase = ({ firebase, navigate }) => {
     try {
       await firebase.doSignInWithEmailAndPassword(email, password);
       setState({ ...INITIAL_STATE });
-      navigate(ROUTES.LANDING);
+      navigate(afterSignIn);
     } catch (error) {
       setState((s) => ({ ...s, error }));
     }
@@ -127,7 +130,8 @@ const SignInFormBase = ({ firebase, navigate }) => {
 
 const SignInForm = withFirebase((props) => {
   const navigate = useNavigate();
-  return <SignInFormBase {...props} navigate={navigate} />;
+  const location = useLocation();
+  return <SignInFormBase {...props} navigate={navigate} returnTo={location.state?.from} />;
 });
 
 export default SignInPage;

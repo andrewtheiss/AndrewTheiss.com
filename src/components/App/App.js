@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useContext } from 'react';
 import Navigation from '../Navigation/Navigation.js';
 import './App.css';
 import { FirebaseContext } from '../Firebase';
-import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
 import * as ROUTES from '../../constants/routes.js';
 import { withAuthentication, AuthUserContext } from '../Session';
 
@@ -25,6 +25,7 @@ const SplashPage = lazy(() => import('../Splash/SplashPage.js'));
 
 const ShellLayout = () => (
     <div className="app-container">
+        <Navigation />
         <div className="page-shell">
             <Outlet />
         </div>
@@ -38,18 +39,22 @@ const SignInWithFirebase = () => {
 
 const RequireAuth = ({ children }) => {
     const authUser = useContext(AuthUserContext);
+    const location = useLocation();
     if (authUser?.loading) return null;
     if (!authUser?.auth) {
-        return <Navigate to={ROUTES.SIGNIN} replace />;
+        // Remember the page that was asked for so sign-in can return to it.
+        const from = `${location.pathname}${location.search}`;
+        return <Navigate to={ROUTES.SIGNIN} replace state={{ from }} />;
     }
     return children;
 };
 
 const RedirectIfAuthed = ({ children }) => {
     const authUser = useContext(AuthUserContext);
+    const location = useLocation();
     if (authUser?.loading) return null;
     if (authUser?.auth) {
-        return <Navigate to={ROUTES.MEDITATION} replace />;
+        return <Navigate to={location.state?.from || ROUTES.MEDITATION} replace />;
     }
     return children;
 };
@@ -62,7 +67,6 @@ const RouteLoader = ({ label }) => (
 
 const App = () => (
     <Router>
-        <Navigation />
         <Routes>
             <Route path={ROUTES.DESKTOP_AUTH} element={<DesktopAuthPage />} />
             <Route element={<ShellLayout />}>
