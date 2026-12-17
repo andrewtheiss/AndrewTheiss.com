@@ -115,11 +115,13 @@
 <symbol id="expand" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></g></symbol>
 </defs></svg>
 <a class="skip" href="#projects">Skip to projects</a>
 <main><div class="mast">
 <header class="wrap"><a class="brand" aria-label="Andrew Theiss, home" href="#top"><img src="/portfolio/mark.svg" width="49" height="40" alt=""></a>
-<nav aria-label="Primary"><a href="#projects">Projects</a><a href="#about">About</a><a href="#experience">Experience</a><a class="gh" href="https://github.com/andrewtheiss" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a></nav>
+<nav aria-label="Primary"><a href="#projects">Projects</a><a href="#meditation">Meditation</a><a href="#tools">Tools</a><a href="#about">About</a><a href="#experience">Experience</a><a class="gh" href="https://github.com/andrewtheiss" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a></nav>
 </header>
 
 <section class="wrap lead" aria-labelledby="title">
@@ -128,7 +130,7 @@
 <h1 id="title">Andrew Theiss</h1></div></div>
 <p class="roles">Software engineer, educator &amp; maker.</p>
 <p class="bio">I teach computer science at Harvard-Westlake. For fun, I pick a technology I’m curious about and see what I can build with it. So far that’s led to a blockchain bridge, a chocolate company and a 42-foot steel dome.</p>
-<a class="cta" href="#projects">Explore projects</a>
+<div class="actions"><a class="cta" href="#projects">Explore projects</a><a class="cta ghost" href="#meditation">Meditation</a></div>
 </div>
 <figure class="model">
 <canvas id="dome" width="620" height="430" role="button" tabindex="0" aria-label="Rotate a reconstruction of the 42-foot geodesic dome. Drag horizontally or use the left and right arrow keys.">Reconstruction of my 42-foot geodesic dome.</canvas>
@@ -191,6 +193,72 @@
 <p>I built a browser tool to play with dome geometry. Change the radius and you can see how many struts, hubs, panels and whole bars of steel you’ll need.</p></article>
 </div>
 </section>
+<section class="meditation" id="meditation" aria-labelledby="meditation-title">
+<div class="wrap medgrid">
+<div class="dial" aria-hidden="true">
+<svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle class="halo h3" cx="200" cy="200" r="194"/>
+<circle class="halo h2" cx="200" cy="200" r="174"/>
+<circle class="halo h1" cx="200" cy="200" r="154"/>
+<circle class="face" cx="200" cy="200" r="132"/>
+<circle class="ticks" cx="200" cy="200" r="118" pathLength="120" stroke-dasharray="0.22 1.78" stroke-dashoffset="0.11"/>
+<circle class="ticks major" cx="200" cy="200" r="118" pathLength="120" stroke-dasharray="0.34 9.66" stroke-dashoffset="0.17"/>
+<path class="sweep" d="M200 68a132 132 0 1 1-132 132" pathLength="100"/>
+<circle class="bead" cx="68" cy="200" r="6.5"/>
+<text class="dialLabel" x="200" y="158" text-anchor="middle">Duration</text>
+<text class="dialTime" x="200" y="216" text-anchor="middle">1:00:00</text>
+<g class="chips"><rect x="141" y="244" width="50" height="27" rx="13.5"/><text x="166" y="262.5" text-anchor="middle">1h</text><rect class="alt" x="199" y="244" width="62" height="27" rx="13.5"/><text class="alt" x="230" y="262.5" text-anchor="middle">1h15</text></g>
+</svg>
+</div>
+<div class="medtext">
+<span class="label">Timer &amp; session log</span>
+<h2 id="meditation-title">Meditation</h2>
+<p class="medlead">I keep a meditation timer and its log on this site.</p>
+<p>I set a duration and start the clock. A bell rings when the planned time is up, and if I keep going the extra minutes count too. Each session I save is added to the record.</p>
+<dl class="medfacts">
+<div><dt>Timer</dt><dd>Hours, minutes and seconds on scroll wheels, with presets for 1 h and 1 h 15.</dd></div>
+<div><dt>Bell</dt><dd>A tone at the end of the planned time. Overtime is tracked until I stop.</dd></div>
+<div><dt>Stats</dt><dd>All-time cumulative minutes, recent sessions and monthly totals.</dd></div>
+</dl>
+<div class="medactions"><a class="cta" href="/meditation">Open meditation<svg aria-hidden="true"><use href="#arrow"/></svg></a><p class="fine">The stats are open to anyone. The timer needs a sign-in.</p></div>
+</div>
+</div>
+</section>
+<section class="wrap toolsec" id="tools" aria-labelledby="tools-title">
+<div class="toolstop"><h2 id="tools-title">Personal tools</h2><p>Smaller things I’ve built for my own use, kept on this site next to the portfolio. Some are open to try. The private ones ask for a sign-in.</p></div>
+<div id="toolcards">
+<article class="tool" id="tool-equity">
+<div class="tile" aria-hidden="true"><svg viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="dim" d="M40 158h240"/><path d="M58 158v-52l38-30 38 30v52M84 158v-28h24v28"/><path class="dim" d="M168 158v-34M196 158v-52M224 158v-70M252 158v-92"/><path class="hot" d="M160 120l32-20 30-14 38-34"/><circle class="hotfill" cx="260" cy="52" r="4.5"/></svg></div>
+<span class="label">Rent or buy</span>
+<h3><a href="/equity">Equity calculator<span class="plus"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a></h3>
+<p>A rent-versus-buy calculator. Enter the monthly costs of a current apartment, add prospect properties and compare them side by side at different interest rates and down payments.</p></article>
+<article class="tool" id="tool-music">
+<div class="tile" aria-hidden="true"><svg viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="dim" d="M40 152h240"/><path d="M60 152v-24M80 152v-52M100 152v-36M120 152v-70M140 152v-46M160 152v-80M180 152v-56M200 152v-30M220 152v-64M240 152v-40M260 152v-20"/><path class="hot" d="M40 54c11 0 11-16 22-16s11 16 22 16 11-16 22-16"/><text class="code" x="150" y="51">s("bd*2, ~ cp")</text></svg></div>
+<span class="label">Live-coded sound</span>
+<h3><a href="/music">Music playground<span class="plus"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a></h3>
+<p>A game and sound playground. Sounds are written as code with Strudel, then bound to events in a small shooter game.</p></article>
+<article class="tool" id="tool-chocolate">
+<div class="tile" aria-hidden="true"><svg viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-7 160 99)"><rect x="58" y="57" width="204" height="84" rx="6"/><path class="dim" d="M126 57v84M194 57v84M126 99h136M126 57l68 42-68 42M262 57l-68 42 68 42"/><path class="dim" d="M58 57l17 21M126 57l-17 21M58 141l17-21M126 141l-17-21M92 57v15M92 141v-15M58 99h7M126 99h-7"/><circle class="hot" cx="92" cy="99" r="27"/></g></svg></div>
+<span class="label">Chocolate Party</span>
+<h3><button data-id="chocolate" aria-haspopup="dialog">Chocolate<span class="plus"><svg aria-hidden="true"><use href="#expand"/></svg></span></button></h3>
+<p>I taught myself to turn cacao beans into chocolate and started Chocolate Party. The story covers roasting, grinding, tempering and the bars.</p></article>
+<article class="tool" id="tool-light-cycle">
+<div class="tile" aria-hidden="true"><svg viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M34 150h70v-50h64v-44h58"/><circle class="fill" cx="226" cy="56" r="5"/><path class="hot" d="M286 44v54h-60v52h-78"/><circle class="hotfill" cx="148" cy="150" r="5"/></svg><span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>Sign-in</span></div>
+<span class="label">Two-player game</span>
+<h3><a href="/light-cycle">Light cycle<span class="plus"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a></h3>
+<p>A light cycle game for two players on one keyboard, with a leaderboard.</p></article>
+<article class="tool" id="tool-usage">
+<div class="tile" aria-hidden="true"><svg viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="dim" d="M48 60h36M48 99h36M48 138h36"/><path d="M104 60h128M104 99h76M104 138h160"/><path class="hot" d="M252 54v12M246 60h12"/></svg><span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>Sign-in</span></div>
+<span class="label">Log</span>
+<h3><a href="/usage">Usage tracker<span class="plus"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a></h3>
+<p>A simple log. Each entry has a category, a value and a note.</p></article>
+<article class="tool" id="tool-wedding">
+<div class="tile" aria-hidden="true"><svg viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="58" y="42" width="204" height="118" rx="9"/><path d="M58 70h204"/><path class="dim" d="M92 70v90M126 70v90M160 70v90M194 70v90M228 70v90M58 100h204M58 130h204"/><rect class="hotfill" x="196" y="102" width="30" height="26" rx="4"/><path class="hot dash" d="M75 146c30-34 70-44 118-32"/></svg><span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>Sign-in</span></div>
+<span class="label">Family trip planner</span>
+<h3><a href="/wedding">Wedding trip<span class="plus"><svg aria-hidden="true"><use href="#arrow"/></svg></span></a></h3>
+<p>A private planner for a family wedding trip, with a day-by-day calendar, flights, ferries, hotels and a shared to-do list.</p></article>
+</div>
+</section>
 <section class="about" id="about">
 <div class="wrap aboutgrid">
 <div class="portrait"><img src="/portfolio/media/pods.jpg" alt="Opening a cacao pod at the Harvard-Westlake chocolate workshop" loading="lazy" width="1200" height="1600"></div>
@@ -210,7 +278,8 @@
 <div><p class="date">2011 – 2013</p><h3>E*TRADE Financial</h3><p>Associate software engineer. I led development of the HTML5 tablet application and tested live market data delivery over WebSockets.</p></div>
 </div></section>
 </div>
-</main><footer><div class="wrap"><a class="brand" aria-label="Back to top" href="#top"><img src="/portfolio/mark.svg" width="42" height="34" alt=""></a><span>Andrew Theiss</span><div class="tools"><a href="/meditation">Meditation</a><a href="/equity">Equity calculator</a></div><a class="gh" href="https://github.com/andrewtheiss" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#github"/></svg>Find me on GitHub</a></div></footer>
+</main><footer><div class="wrap"><a class="brand" aria-label="Back to top" href="#top"><img src="/portfolio/mark.svg" width="42" height="34" alt=""></a><span>Andrew Theiss</span><a class="gh" href="https://github.com/andrewtheiss" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#github"/></svg>Find me on GitHub</a>
+<nav class="tools" aria-label="On this site"><a href="/meditation">Meditation</a><a href="/equity">Equity calculator</a><a href="/music">Music playground</a><a href="/light-cycle">Light cycle</a><a href="/usage">Usage tracker</a><a href="/wedding">Wedding trip</a><a href="/classic">Classic homepage</a><a href="/signin">Sign in</a></nav></div></footer>
 <dialog id="detail" aria-labelledby="detailtitle"><div class="dialogBox"><button class="dismiss" aria-label="Close project" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button><div id="inside"></div></div></dialog>
 <dialog id="viewer" aria-label="Enlarged image"><form method="dialog"><button class="dismiss" aria-label="Close image" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form><figure><img alt=""><figcaption></figcaption></figure></dialog>
 

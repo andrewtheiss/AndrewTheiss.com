@@ -210,3 +210,114 @@ dialog{width:min(865px,93vw);max-height:91dvh}
  .model .modelLink{padding-left:12px}
 }
 @media(max-width:425px){.model button{font-size:.79rem}.model .modelLink{padding-left:9px}.model figcaption{gap:5px 9px}.model button:first-child{padding:3px 0}.model svg{width:17px;height:17px}}
+
+/* ── Site additions: hero actions, Meditation band, Personal tools, footer links ── */
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:30px}
+.actions .cta{margin-top:0}
+.cta.ghost{background:none;color:#e9f6f1;box-shadow:inset 0 0 0 1px #c2e4e26b}
+.cta.ghost:hover{background:#baffdc12;color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+.cta svg{width:19px;height:19px;margin-left:9px}
+
+.meditation{color:#f4faf7;background:radial-gradient(ellipse 44% 86% at 26% 50%,#1a474d 0,#103038 50%,transparent 90%),linear-gradient(245deg,#0a1d22,#0c242c);padding-block:clamp(60px,6.6vw,100px);position:relative;isolation:isolate;overflow:hidden}
+.meditation:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#b7efd30d 1px,transparent 1px),linear-gradient(90deg,#b7efd30d 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse 38% 70% at 26% 50%,black,transparent)}
+.medgrid{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:clamp(34px,6.5vw,104px);align-items:center}
+.dial{width:100%;max-width:440px;justify-self:center}
+.dial svg{width:100%;height:auto;overflow:visible}
+.halo{stroke:var(--mint);stroke-width:1;opacity:var(--o);transform-origin:200px 200px;animation:breathe 9s ease-in-out infinite}
+.h1{--o:.3}.h2{--o:.17;animation-delay:-.7s}.h3{--o:.08;animation-delay:-1.4s}
+@keyframes breathe{0%,100%{transform:scale(.97);opacity:var(--o)}50%{transform:scale(1.025);opacity:calc(var(--o)*1.8)}}
+.face{fill:#0a2228;stroke:#abf2da38;stroke-width:1}
+.ticks{stroke:var(--mint);stroke-width:6;opacity:.32}
+.ticks.major{stroke-width:11;opacity:.85}
+.sweep{stroke:var(--mint);stroke-width:3.5;stroke-linecap:round}
+.bead{fill:#fbc576}
+.dialLabel{font:13px Mono,'Courier New',monospace;letter-spacing:.16em;text-transform:uppercase;fill:#9fd6c8}
+.dialTime{font:52px Mono,'Courier New',monospace;letter-spacing:-.03em;fill:#fbfbf5}
+.chips rect{fill:var(--mint);stroke:var(--mint);stroke-width:1}
+.chips rect.alt{fill:none;stroke:#abf2da75}
+.chips text{font:13px Mono,'Courier New',monospace;fill:#0b2b28}
+.chips text.alt{fill:#cfeee5}
+.medtext .label{color:var(--mint)}
+.meditation h2{color:#fbfbf5;margin:11px 0 20px}
+.medlead{font-family:Display,Georgia,serif;font-size:clamp(1.42rem,2.1vw,1.87rem);line-height:1.33;letter-spacing:-.02em;color:#eff7f4}
+.medlead+p{color:#bfd1d1;font-size:1.105rem;line-height:1.68;margin-top:.9em;max-width:35em}
+.medfacts{margin:30px 0 0;border-top:1px solid #b6e5dc30;max-width:38.7em}
+.medfacts div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid #b6e5dc30}
+.medfacts dt{font-family:Mono,'Courier New',monospace;font-size:.8rem;letter-spacing:.085em;text-transform:uppercase;color:var(--mint);padding-top:.3em}
+.medfacts dd{margin:0;color:#d3e2e0;font-size:1.025rem;line-height:1.55}
+.medactions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:32px}
+.medactions .cta{margin-top:0}
+.fine{font-size:.92rem;line-height:1.45;color:#a3bcba;max-width:17em}
+
+.toolsec{padding-top:clamp(60px,6.2vw,96px);padding-bottom:100px}
+.toolstop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:6%;align-items:end;margin-bottom:38px}
+.toolstop p{color:var(--muted);font-size:1.105rem;line-height:1.6;max-width:34em}
+#toolcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px clamp(20px,2.1vw,34px)}
+.tool{position:relative}
+.tile{position:relative;overflow:hidden;border-radius:11px;aspect-ratio:1.62;background:radial-gradient(ellipse 78% 92% at 60% 46%,#1b4851,#0b2229 92%)}
+.tile:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#b5fbec0c 1px,transparent 1px),linear-gradient(90deg,#b5fbec0c 1px,transparent 1px);background-size:32px 32px}
+.tile>svg{position:relative;width:100%;height:100%;stroke:#9ce6d0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.2,.6,.35,1)}
+.tile .dim{opacity:.36}
+.tile .hot{stroke:#fbc576}
+.tile .hotfill{fill:#fbc576;stroke:none}
+.tile .fill{fill:#9ce6d0;stroke:none}
+.tile .dash{stroke-dasharray:1 8}
+.tile .code{font:13px Mono,'Courier New',monospace;fill:#cfeee5;stroke:none}
+.private{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;font:.7rem Mono,'Courier New',monospace;letter-spacing:.09em;text-transform:uppercase;color:#d6efe8;background:#0b2229d9;border:1px solid #abf2da3d;border-radius:40px;padding:5px 11px 5px 8px}
+.private svg{width:13px;height:13px}
+.tool .label{margin-top:23px}
+.tool h3{margin:10px 0}
+.tool h3 :is(a,button){display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;font-weight:700;letter-spacing:inherit;line-height:inherit}
+.tool h3 :is(a,button):after{content:"";position:absolute;inset:0;border-radius:10px}
+.tool h3 :is(a,button):focus-visible{outline:none}
+.tool h3 :is(a,button):focus-visible:after{outline:3px solid var(--pine);outline-offset:7px}
+.tool p{color:var(--muted);line-height:1.6;font-size:1.025rem}
+@media(hover:hover){.tool:hover .plus{background:var(--ink);border-color:var(--ink);color:white}.tool:hover .tile>svg{transform:scale(1.045)}}
+
+footer .wrap{flex-wrap:wrap;gap:16px 20px;min-height:0;padding-block:34px 30px}
+footer .gh{margin-left:auto}
+footer .tools{flex-basis:100%;flex-wrap:wrap;justify-content:flex-start;gap:8px 26px;margin:6px 0 0;padding-top:22px;border-top:1px solid #b6e5dc24;font-size:.94rem}
+footer .tools a:hover{color:var(--mint);text-decoration:none}
+
+@media(max-width:1050px){
+ .medgrid{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:6%}
+ .toolstop{grid-template-columns:1fr;gap:14px;margin-bottom:30px}
+ #toolcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 25px}
+}
+@media(max-width:760px){
+ /* Five section links no longer fit beside the mark: second row, GitHub stays top right. */
+ header{position:relative;flex-wrap:wrap;height:auto;padding-top:16px}
+ nav[aria-label=Primary]{flex-basis:100%;justify-content:flex-start;gap:clamp(14px,4.6vw,32px);padding:12px 0 14px}
+ nav[aria-label=Primary] .gh{position:absolute;top:14px;right:0}
+ .actions{margin-top:22px;gap:10px}
+ .meditation{padding-block:50px 56px;background:radial-gradient(ellipse 80% 34% at 50% 19%,#18444a,transparent 96%),#0b2026}
+ .meditation:before{mask-image:radial-gradient(ellipse 70% 30% at 50% 19%,black,transparent)}
+ .medgrid{grid-template-columns:1fr;gap:30px}
+ .dial{max-width:min(66vw,290px)}
+ .meditation h2{margin:9px 0 15px}
+ .medlead+p,.toolstop p{font-size:1.02rem}
+ .medfacts{margin-top:24px}
+ .medfacts dd{font-size:1rem}
+ .medactions{margin-top:26px}
+ .fine{max-width:none}
+ .toolsec{padding:48px 0 60px}
+ footer .wrap{padding:26px 0 24px;gap:14px}
+ footer .gh{margin-left:auto}
+ footer .tools{order:0;width:auto;justify-content:flex-start;gap:8px 20px;margin:4px 0 0;padding-top:18px}
+}
+@media(max-width:590px){
+ #toolcards{grid-template-columns:1fr;gap:34px}
+ .tile{aspect-ratio:2.15}
+ .tool .label{margin-top:16px}
+ .tool h3{margin-top:8px;margin-bottom:6px;font-size:1.4rem}
+ .tool p{font-size:1rem}
+ nav[aria-label=Primary] .gh{top:13px}
+}
+@media(max-width:445px){
+ nav[aria-label=Primary]{justify-content:space-between;gap:4px}
+ .medfacts div{grid-template-columns:4.6em minmax(0,1fr);gap:12px}
+}
+@media(max-width:370px){
+ nav[aria-label=Primary]{font-size:.8rem}
+ .actions .cta{padding-inline:17px}
+}
