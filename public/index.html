@@ -14,6 +14,14 @@
     -->
   <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
   <script>
+    // The portfolio stylesheet is for the homepage only; the tool pages must not load it.
+    // Writing the tag while the head is parsed keeps it render-blocking on the homepage,
+    // so there is no flash of unstyled content and links such as /#tools land on their section.
+    if (location.pathname === '/' || location.pathname === '/index.html') {
+      document.write('<link rel="stylesheet" href="%PUBLIC_URL%/portfolio/style.css">');
+    }
+  </script>
+  <script>
     (function () {
       if (typeof Document === 'undefined') return;
       var docProto = Document.prototype;
@@ -288,10 +296,6 @@
     (function () {
       var home = document.getElementById('home-content');
       if (location.pathname === '/' || location.pathname === '/index.html') {
-        var styles = document.createElement('link');
-        styles.rel = 'stylesheet';
-        styles.href = '/portfolio/style.css';
-        document.head.appendChild(styles);
         document.getElementById('root').appendChild(home.content);
         ['flight.js', 'dome.js', 'projects.js'].forEach(function (file) {
           var script = document.createElement('script');
