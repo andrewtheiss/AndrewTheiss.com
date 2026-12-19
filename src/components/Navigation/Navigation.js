@@ -15,7 +15,6 @@ const Navigation = () => (
       <NavLink to={ROUTES.MEDITATION}>Meditation</NavLink>
       <NavLink to={ROUTES.EQUITY}>Equity</NavLink>
       <NavLink to={ROUTES.MUSIC}>Music</NavLink>
-      <a href={`${ROUTES.LANDING}#tools`}>All tools</a>
     </div>
   </nav>
 );

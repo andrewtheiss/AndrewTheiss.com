@@ -37,7 +37,7 @@ Optional secondary Firebase project keys (for write-only operations from other p
 
 ### Homepage
 
-`/` is plain HTML/CSS/JS with no React or Firebase. The markup lives in `public/index.html` inside `<template id="home-content">` and is mounted only when the path is `/`; styles, scripts, project stories and media are in `public/portfolio/`. `src/index.js` loads the React app (`src/renderTools.js`) for every other path. To change homepage content, edit `public/index.html` (sections: hero, Selected work, Meditation, Personal tools, About me, Experience) and `public/portfolio/projects.js` (project dialogs). Do not load React or Firebase on this page.
+`/` is plain HTML/CSS/JS with no React or Firebase. The markup lives in `public/index.html` inside `<template id="home-content">` and is mounted only when the path is `/`; styles, scripts, project stories and media are in `public/portfolio/`. `src/index.js` loads the React app (`src/renderTools.js`) for every other path. To change homepage content, edit `public/index.html` (sections: hero, Selected work, Meditation, About me, Experience; the footer links to the tool routes) and `public/portfolio/projects.js` (project dialogs). Do not load React or Firebase on this page.
 
 ### Firebase Layer
 
