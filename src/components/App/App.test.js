@@ -28,6 +28,8 @@ jest.mock('../Meditation/MainPage', () => ({
   default: () => <div>Mock Meditation</div>,
 }));
 
+jest.mock('../Firebase/creditsService', () => ({ subscribeAiCredits: jest.fn() }));
+
 const signedOutFirebase = {
   onAuthStateChanged: (callback) => {
     callback(null);
@@ -87,6 +89,12 @@ test.each(['/usage', '/light-cycle', '/wedding'])(
     expect(goToStaticHome).not.toHaveBeenCalled();
   }
 );
+
+test('/credits prompts signed-out visitors in place instead of redirecting', async () => {
+  await renderAt('/credits');
+  expect(await screen.findByText('Sign in to view AI credits')).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/credits');
+});
 
 test('returns to the requested page once signed in', async () => {
   let notify;

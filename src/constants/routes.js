@@ -18,3 +18,4 @@ export const LIGHTCYCLE = '/light-cycle';
 export const EQUITY = '/equity';
 export const DESKTOP_AUTH = '/desktop-auth';
 export const WEDDING = '/wedding';
+export const CREDITS = '/credits';

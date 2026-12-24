@@ -48,6 +48,8 @@ Three-tier abstraction in `src/components/Firebase/`:
 
 The Firebase instance is provided app-wide via `FirebaseContext` (initialized in `src/index.js`).
 
+`firestore.rules` denies everything that has no explicit `match` block, so a new collection needs its own rule. `scripts/testFirestoreRules.mjs` checks the rules against a local emulator.
+
 ### Authentication
 
 `withAuthentication` HOC in `src/components/Session/` monitors `onAuthStateChanged` and exposes `{ auth, admin, user, loading }` via `AuthUserContext`. Admin status is determined by a hardcoded email whitelist inside the HOC.
@@ -63,6 +65,8 @@ Routes are defined as constants in `src/constants/routes.js`. `App.js` uses Reac
 Inside the router, `/` renders `HomeRedirect` (`src/components/Splash/`), which reloads the document at the root so the static homepage takes over. This is what happens after sign-in without a return path, after sign-up, and for unknown paths. `/chocolate/*` redirects to the Chocolate Party story on the homepage (`/#work/chocolate`). The original landing page (`SplashPage`, Vanta background) is kept at `/classic` and lazy-loaded.
 
 `RequireAuth` sends the requested path to `/signin` as router state (`from`), and sign-in returns there.
+
+`/credits` is Andrew's private AI-credits dashboard. It is not linked anywhere and not wrapped in `RequireAuth`, because it shows its own signed-out and unauthorized states. It subscribes to one Firestore document, `aiCredits/latest`, that an outside bot overwrites; the format is in `CREDITS_SCHEMA.md` (its example is used by the tests).
 
 The Music page (`/music`) is lazy-loaded with a Suspense boundary.
 
