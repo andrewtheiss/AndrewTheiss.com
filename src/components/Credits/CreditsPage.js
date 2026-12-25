@@ -6,6 +6,11 @@ import { canViewCredits } from '../../constants/credits';
 import { subscribeAiCredits } from '../Firebase/creditsService';
 import { SCHEMA_VERSION, normalizeCredits } from './aiCreditsSchema';
 import { formatAmount, formatCountdown, formatPacific, formatPercent } from './creditsFormat';
+import {
+  compareExpiringSoonest,
+  expirationOf,
+  priorityAccounts,
+} from './creditsExpiry';
 import './Credits.css';
 
 const ALL = 'all';
@@ -126,7 +131,96 @@ const Reset = ({ cadence, nextResetAt, now }) => {
   );
 };
 
-const AccountCard = ({ account, now }) => (
+
+const URGENCY_WORDS = {
+  urgent: 'Use soon',
+  soon: 'Coming up',
+  ok: 'On track',
+  passed: 'Due now',
+};
+
+const countdownLabel = (info) => {
+  if (info.passed) return info.kind === 'expiry' ? 'Expired' : 'Due now';
+  return `${formatCountdown(info.msLeft)} left`;
+};
+
+const remainingLabel = (account) => {
+  const { unlimited, usedPercent, remaining, unit } = account.usage;
+  if (unlimited) return 'Unlimited';
+  if (remaining !== null && unit !== 'percent') return `${formatAmount(remaining, unit)} left`;
+  if (usedPercent !== null) return `${formatPercent(Math.max(0, 100 - usedPercent))} left`;
+  return 'Remaining unknown';
+};
+
+/** Time-until-rollover bar: fills up as the reset or expiry gets closer. */
+const ExpirationBar = ({ account, now }) => {
+  const info = expirationOf(account, now);
+  if (!info) {
+    const local = account.category === 'local' || account.usage.unlimited;
+    return (
+      <p className="cr-noexpiry">
+        {local ? 'No rollover loss' : 'No expiry'}
+        {account.cadence && account.cadence !== 'none' && account.nextResetAt === null
+          ? ' · reset date unknown'
+          : ''}
+      </p>
+    );
+  }
+  const highlight = info.urgency === 'urgent' && info.unspent && !info.passed;
+  const pct = Math.round(info.percent);
+  return (
+    <div
+      className={`cr-expiry cr-expiry-${info.urgency}${highlight ? ' cr-expiry-highlight' : ''}`}
+    >
+      <div className="cr-expiry-head">
+        <span className="cr-expiry-label">{info.label}</span>
+        <span className="cr-expiry-left">{countdownLabel(info)}</span>
+      </div>
+      <div
+        className="cr-expiry-bar"
+        data-urgency={info.urgency}
+        role="progressbar"
+        aria-label={`${account.provider} time until ${info.kind === 'expiry' ? 'expiration' : 'renewal'}`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        aria-valuetext={`${pct}% of the cycle elapsed, ${countdownLabel(info)}`}
+      >
+        <div className="cr-expiry-fill" style={{ width: `${info.percent}%` }} />
+      </div>
+      <p className="cr-expiry-foot">
+        <span>{URGENCY_WORDS[info.urgency]}</span>
+        {highlight && <span className="cr-expiry-burn"> · unused credit will be lost</span>}
+        <span className="cr-expiry-cycle"> · {pct}% of cycle elapsed</span>
+      </p>
+    </div>
+  );
+};
+
+const PriorityStrip = ({ accounts, now }) => {
+  const top = priorityAccounts(accounts, now, 4);
+  if (top.length === 0) return null;
+  return (
+    <section className="cr-priority" aria-labelledby="cr-priority-title">
+      <h2 id="cr-priority-title">Use before they expire</h2>
+      <ol className="cr-priority-list">
+        {top.map((account) => {
+          const info = expirationOf(account, now);
+          return (
+            <li key={account.key} className={`cr-priority-item cr-expiry-${info.urgency}`}>
+              <span className="cr-priority-name">{account.provider}</span>
+              <span className="cr-priority-remaining">{remainingLabel(account)}</span>
+              <span className="cr-priority-when">{info.label}</span>
+              <span className="cr-priority-left">{countdownLabel(info)}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+};
+
+const AccountCard = ({ account, now, showCategory }) => (
   <li className={`cr-card cr-card-${account.status}`}>
     <div className="cr-card-head">
       <h3>{account.provider}</h3>
@@ -134,6 +228,10 @@ const AccountCard = ({ account, now }) => (
     </div>
     {account.account && <p className="cr-account">{account.account}</p>}
     {account.plan && <p className="cr-plan">{account.plan}</p>}
+
+    {showCategory && <p className="cr-card-category">{account.categoryLabel}</p>}
+
+    <ExpirationBar account={account} now={now} />
 
     <Usage usage={account.usage} provider={account.provider} />
 
@@ -193,6 +291,7 @@ const AccountCard = ({ account, now }) => (
 const Dashboard = ({ data, fromCache }) => {
   const now = useNow();
   const [selected, setSelected] = useState(ALL);
+  const [sort, setSort] = useState('expiring');
   const credits = useMemo(() => normalizeCredits(data), [data]);
   const { accounts, categories, updatedAt, updatedBy, staleAfterHours } = credits;
 
@@ -206,6 +305,9 @@ const Dashboard = ({ data, fromCache }) => {
   const visible = active === ALL
     ? groups.filter((group) => group.accounts.length > 0)
     : groups.filter((group) => group.id === active);
+  const inScope = active === ALL ? accounts : accounts.filter((a) => a.category === active);
+  const flat = [...inScope].sort(compareExpiringSoonest(now));
+
   const stale = updatedAt !== null && now - updatedAt > staleAfterHours * 60 * 60 * 1000;
 
   return (
@@ -219,6 +321,8 @@ const Dashboard = ({ data, fromCache }) => {
         )}
       </div>
       {credits.summary && <p className="cr-summary">{credits.summary}</p>}
+
+      <PriorityStrip accounts={accounts} now={now} />
 
       {fromCache && (
         <p className="cr-notice">Showing the copy saved in this browser; waiting for the server.</p>
@@ -249,23 +353,55 @@ const Dashboard = ({ data, fromCache }) => {
         ))}
       </div>
 
+      <div className="cr-sort" role="group" aria-label="Sort accounts">
+        <span className="cr-sort-label">Sort</span>
+        {[
+          ['expiring', 'Expiring soonest'],
+          ['category', 'Category'],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={sort === id}
+            onClick={() => setSort(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {accounts.length === 0 && !credits.accountsMalformed && (
         <p className="cr-muted">No accounts have been reported yet.</p>
       )}
-      {visible.map((group) => (
-        <section key={group.id} className="cr-group" aria-labelledby={`cr-group-${group.id}`}>
-          <h2 id={`cr-group-${group.id}`}>{group.label}</h2>
-          {group.accounts.length > 0 ? (
+      {sort === 'expiring' ? (
+        <section className="cr-group" aria-labelledby="cr-group-expiring">
+          <h2 id="cr-group-expiring">Expiring soonest</h2>
+          {flat.length > 0 ? (
             <ul className="cr-grid">
-              {group.accounts.map((account) => (
-                <AccountCard key={account.key} account={account} now={now} />
+              {flat.map((account) => (
+                <AccountCard key={account.key} account={account} now={now} showCategory />
               ))}
             </ul>
           ) : (
             <p className="cr-muted">No accounts in this category.</p>
           )}
         </section>
-      ))}
+      ) : (
+        visible.map((group) => (
+          <section key={group.id} className="cr-group" aria-labelledby={`cr-group-${group.id}`}>
+            <h2 id={`cr-group-${group.id}`}>{group.label}</h2>
+            {group.accounts.length > 0 ? (
+              <ul className="cr-grid">
+                {group.accounts.map((account) => (
+                  <AccountCard key={account.key} account={account} now={now} />
+                ))}
+              </ul>
+            ) : (
+              <p className="cr-muted">No accounts in this category.</p>
+            )}
+          </section>
+        ))
+      )}
     </>
   );
 };

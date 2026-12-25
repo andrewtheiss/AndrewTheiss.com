@@ -51,6 +51,7 @@ as `unknown`.
 | `reset.cadence` | string | `daily`, `weekly`, `monthly`, `rolling` or `none`. |
 | `reset.nextResetAt` | timestamp | Shown as a countdown; once past, "reset passed — awaiting refresh". |
 | `expiresAt` | timestamp | End of a promo or trial, shown as a countdown. |
+| `cycleStartAt` | timestamp | Optional. When the current cycle began; drives the expiration/renewal bar. Without it the page infers the cycle start from `reset.cadence` (daily 24h, weekly 7d, monthly/rolling 30d; a promo `expiresAt` uses a 30-day window). May also be given as `reset.cycleStartAt`. |
 | `models` | array of strings | Models available. |
 | `notes` | string | Free text; line breaks are kept. |
 | `alerts` | array of strings | Highlighted on the card. |
