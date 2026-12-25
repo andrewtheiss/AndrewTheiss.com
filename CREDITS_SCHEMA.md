@@ -282,7 +282,7 @@ All usage numbers are placeholders. The exact reset hours are too.
     {
       "id": "claude-code-hw",
       "provider": "Claude Code",
-      "account": "atheiss@hw.com",
+      "account": "school@example.edu",
       "category": "school",
       "plan": "Enterprise (Harvard-Westlake)",
       "status": "ok",

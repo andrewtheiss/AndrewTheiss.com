@@ -96,7 +96,7 @@ test('Andrew sees the documented example, live updates, and unsubscribes on leav
   expect(within(cardOf('LM Studio')).getByText('Unlimited')).toBeInTheDocument();
   expect(within(cardOf('Google AI Pro')).getByText('Not exposed')).toBeInTheDocument();
   expect(within(cardOf('Kiro')).getByText(/^expires in 38d/)).toBeInTheDocument();
-  expect(within(cardOf('Claude Code')).getByText('atheiss@hw.com')).toBeInTheDocument();
+  expect(within(cardOf('Claude Code')).getByText('school@example.edu')).toBeInTheDocument();
 
   emit({ ...doc, accounts: [{ ...doc.accounts[0], provider: 'Renamed Bot' }] });
   expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
