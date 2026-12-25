@@ -20,6 +20,7 @@ import EquityPage from '../Equity/EquityPage.js';
 import WeddingPage from '../Wedding/WeddingPage.js';
 
 const MusicPage = lazy(() => import('../Music/MusicPage.js'));
+const CreditsPage = lazy(() => import('../Credits/CreditsPage.js'));
 // The original landing page (Vanta + three.js) now lives at /classic.
 const SplashPage = lazy(() => import('../Splash/SplashPage.js'));
 
@@ -96,6 +97,15 @@ const App = () => (
                 <Route path={ROUTES.LIGHTCYCLE} element={<RequireAuth><LightCyclePage /></RequireAuth>} />
                 <Route path={ROUTES.EQUITY} element={<EquityPage />} />
                 <Route path={ROUTES.WEDDING} element={<RequireAuth><WeddingPage /></RequireAuth>} />
+                {/* Not wrapped in RequireAuth: the page has its own signed-out and unauthorized states. */}
+                <Route
+                    path={ROUTES.CREDITS}
+                    element={(
+                        <Suspense fallback={<RouteLoader label="Loading AI credits..." />}>
+                            <CreditsPage />
+                        </Suspense>
+                    )}
+                />
                 <Route path="*" element={<Navigate to={ROUTES.LANDING} replace />} />
             </Route>
         </Routes>
