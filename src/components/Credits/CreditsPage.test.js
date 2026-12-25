@@ -8,6 +8,7 @@ import { AuthUserContext } from '../Session';
 import { subscribeAiCredits } from '../Firebase/creditsService';
 import { normalizeCredits, toMillis } from './aiCreditsSchema';
 import { formatCountdown } from './creditsFormat';
+import { expirationOf, urgencyOf } from './creditsExpiry';
 
 jest.mock('../Firebase/creditsService', () => ({ subscribeAiCredits: jest.fn() }));
 
@@ -91,7 +92,7 @@ test('Andrew sees the documented example, live updates, and unsubscribes on leav
   expect(screen.getByText('by grok-bot')).toBeInTheDocument();
   expect(screen.queryByText(/stale/i)).not.toBeInTheDocument();
 
-  expect(within(cardOf('Grok Bot')).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+  expect(within(cardOf('Grok Bot')).getByRole('progressbar', { name: 'Grok Bot usage' })).toHaveAttribute('aria-valuenow', '50');
   expect(within(cardOf('Grok Bot')).getByText('resets in 1d 6h 50m')).toBeInTheDocument();
   expect(within(cardOf('LM Studio')).getByText('Unlimited')).toBeInTheDocument();
   expect(within(cardOf('Google AI Pro')).getByText('Not exposed')).toBeInTheDocument();
@@ -100,7 +101,7 @@ test('Andrew sees the documented example, live updates, and unsubscribes on leav
 
   emit({ ...doc, accounts: [{ ...doc.accounts[0], provider: 'Renamed Bot' }] });
   expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
-  expect(screen.getByText('Renamed Bot')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Renamed Bot' })).toBeInTheDocument();
 
   unmount();
   expect(unsubscribe).toHaveBeenCalledTimes(1);
@@ -211,4 +212,152 @@ test('formats countdowns', () => {
   expect(formatCountdown(((24 + 7) * 60 + 12) * 60000)).toBe('1d 7h 12m');
   expect(formatCountdown(60 * 60000)).toBe('1h 0m');
   expect(formatCountdown(61000)).toBe('1m 1s');
+});
+
+// ---- expiration / renewal bars, priority sort, and the "use before" strip ----
+
+const H = 60 * 60 * 1000;
+const iso = (ms) => new Date(ms).toISOString();
+
+const expiryAccounts = () => [
+  // Monthly, 20 days out: healthy.
+  { id: 'm', provider: 'Monthly Plan', category: 'personal', status: 'ok',
+    reset: { cadence: 'monthly', nextResetAt: iso(NOW + 20 * 24 * H) } },
+  // Weekly reset in 10h: urgent, 94% of the 7-day cycle elapsed.
+  { id: 'w', provider: 'Weekly Bot', category: 'personal', status: 'ok',
+    usage: { usedPercent: 40 },
+    reset: { cadence: 'weekly', nextResetAt: iso(NOW + 10 * H) } },
+  // Daily reset in 5h.
+  { id: 'd', provider: 'Daily Free', category: 'promo', status: 'ok',
+    usage: { remaining: 50, limit: 50, unit: 'requests' },
+    reset: { cadence: 'daily', nextResetAt: iso(NOW + 5 * H) } },
+  // Promo expiring at midnight PT.
+  { id: 'p', provider: 'Promo Credit', category: 'promo', status: 'ok',
+    usage: { remaining: 100, unit: 'USD' },
+    reset: { cadence: 'none' }, expiresAt: '2027-01-21T08:00:00Z' },
+  // Monthly, 5 days out: amber.
+  { id: 'a', provider: 'Amber Month', category: 'school', status: 'ok',
+    reset: { cadence: 'monthly', nextResetAt: iso(NOW + 5 * 24 * H) } },
+  { id: 'l', provider: 'Local GPUs', category: 'local', status: 'ok',
+    usage: { unlimited: true }, reset: { cadence: 'none' } },
+  { id: 'u', provider: 'Unknown Reset', category: 'school', status: 'ok',
+    reset: { cadence: 'rolling', nextResetAt: null } },
+  { id: 'x', provider: 'Canceled Plan', category: 'personal', status: 'disabled',
+    reset: { cadence: 'monthly', nextResetAt: iso(NOW + 1 * H) } },
+];
+
+const cardNames = () =>
+  screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+
+test('expiration bar shows the PT deadline, countdown, progress and urgency', () => {
+  renderAsAndrew();
+  emit({ accounts: expiryAccounts() });
+
+  const weekly = within(cardOf('Weekly Bot'));
+  expect(weekly.getByText('Resets Dec 25, 2026, 1:30 AM PT')).toBeInTheDocument();
+  expect(weekly.getByText('10h 0m left')).toBeInTheDocument();
+  const weeklyBar = weekly.getByRole('progressbar', { name: 'Weekly Bot time until renewal' });
+  // 7-day cycle, 10h left -> (168 - 10) / 168 = 94%.
+  expect(weeklyBar).toHaveAttribute('aria-valuenow', '94');
+  expect(weeklyBar).toHaveAttribute('data-urgency', 'urgent');
+  expect(weekly.getByText(/unused credit will be lost/)).toBeInTheDocument();
+
+  const daily = within(cardOf('Daily Free'));
+  expect(daily.getByRole('progressbar', { name: 'Daily Free time until renewal' }))
+    .toHaveAttribute('aria-valuenow', '79');
+  expect(daily.getByRole('progressbar', { name: 'Daily Free time until renewal' })
+    ).toHaveAttribute('data-urgency', 'urgent');
+
+  const promo = within(cardOf('Promo Credit'));
+  expect(promo.getByText('Expires Jan 21, 2027')).toBeInTheDocument();
+  const promoBar = promo.getByRole('progressbar', { name: 'Promo Credit time until expiration' });
+  expect(promoBar).toHaveAttribute('data-urgency', 'ok');
+
+  const amber = within(cardOf('Amber Month')).getByRole('progressbar', { name: /renewal/ });
+  expect(amber).toHaveAttribute('data-urgency', 'soon');
+
+  const monthly = within(cardOf('Monthly Plan')).getByRole('progressbar', { name: /renewal/ });
+  expect(monthly).toHaveAttribute('aria-valuenow', '33');
+  expect(monthly).toHaveAttribute('data-urgency', 'ok');
+
+  expect(within(cardOf('Local GPUs')).getByText('No rollover loss')).toBeInTheDocument();
+  expect(within(cardOf('Local GPUs')).queryByRole('progressbar', { name: /renewal|expiration/ }))
+    .not.toBeInTheDocument();
+  expect(within(cardOf('Unknown Reset')).getByText(/No expiry · reset date unknown/)).toBeInTheDocument();
+});
+
+test('urgency tiers follow the cadence', () => {
+  expect(urgencyOf('daily', 5 * H)).toBe('urgent');
+  expect(urgencyOf('daily', 12 * H)).toBe('soon');
+  expect(urgencyOf('weekly', 20 * H)).toBe('urgent');
+  expect(urgencyOf('weekly', 3 * 24 * H)).toBe('soon');
+  expect(urgencyOf('monthly', 2 * 24 * H)).toBe('urgent');
+  expect(urgencyOf('promo', 2 * 24 * H)).toBe('urgent');
+  expect(urgencyOf('monthly', 6 * 24 * H)).toBe('soon');
+  expect(urgencyOf('monthly', 8 * 24 * H)).toBe('ok');
+  expect(urgencyOf('weekly', -1)).toBe('passed');
+});
+
+test('explicit cycleStartAt drives the progress percentage', () => {
+  const [account] = normalizeCredits({
+    accounts: [{
+      provider: 'Custom',
+      cycleStartAt: iso(NOW - 30 * H),
+      reset: { cadence: 'weekly', nextResetAt: iso(NOW + 10 * H) },
+    }],
+  }).accounts;
+  expect(Math.round(expirationOf(account, NOW).percent)).toBe(75);
+});
+
+test('defaults to expiring soonest, with non-expiring next and disabled last', () => {
+  renderAsAndrew();
+  emit({ accounts: expiryAccounts() });
+  expect(screen.getByRole('button', { name: 'Expiring soonest' })).toHaveAttribute('aria-pressed', 'true');
+  expect(cardNames()).toEqual([
+    'Daily Free',
+    'Weekly Bot',
+    'Amber Month',
+    'Monthly Plan',
+    'Promo Credit',
+    'Local GPUs',
+    'Unknown Reset',
+    'Canceled Plan',
+  ]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Category' }));
+  expect(screen.getByRole('heading', { level: 2, name: 'Personal' })).toBeInTheDocument();
+  expect(cardNames()).toEqual([
+    'Monthly Plan', 'Weekly Bot', 'Canceled Plan',
+    'Amber Month', 'Unknown Reset',
+    'Daily Free', 'Promo Credit',
+    'Local GPUs',
+  ]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Expiring soonest' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Promo/ }));
+  expect(cardNames()).toEqual(['Daily Free', 'Promo Credit']);
+});
+
+test('priority strip lists the soonest active deadlines with remaining quota', () => {
+  renderAsAndrew();
+  emit({ accounts: expiryAccounts() });
+  const strip = screen.getByRole('region', { name: 'Use before they expire' });
+  const items = within(strip).getAllByRole('listitem');
+  expect(items.map((li) => within(li).getByText(/./, { selector: '.cr-priority-name' }).textContent))
+    .toEqual(['Daily Free', 'Weekly Bot', 'Amber Month', 'Monthly Plan']);
+  expect(within(items[0]).getByText('50 requests left')).toBeInTheDocument();
+  expect(within(items[0]).getByText('5h 0m left')).toBeInTheDocument();
+  expect(within(items[1]).getByText('60% left')).toBeInTheDocument();
+  expect(within(items[1]).getByText('Resets Dec 25, 2026, 1:30 AM PT')).toBeInTheDocument();
+  expect(within(strip).queryByText('Canceled Plan')).not.toBeInTheDocument();
+});
+
+test('a reset that already passed is due now and sorts first', () => {
+  renderAsAndrew();
+  emit({ accounts: [
+    { provider: 'Later', status: 'ok', reset: { cadence: 'daily', nextResetAt: iso(NOW + 3 * H) } },
+    { provider: 'Overdue', status: 'ok', reset: { cadence: 'weekly', nextResetAt: iso(NOW - H) } },
+  ] });
+  expect(cardNames()).toEqual(['Overdue', 'Later']);
+  expect(within(cardOf('Overdue')).getAllByText('Due now').length).toBeGreaterThan(0);
 });
