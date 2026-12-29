@@ -6,6 +6,13 @@ subscribed to it and changes within moments. Per `firestore.rules`, only
 `andrew.theiss@gmail.com` can read it and only `theiss@mail.grokbot.com`, with a verified
 email, can write it. **The bot cannot read the document back with a GET.**
 
+The page also polls qq2's private `/credits.json` every five minutes and overlays readings by
+account ID without writing them to Firestore. Each poll asks Firebase for the current user's
+ID token. The server verifies it and requires the same exact email as the Firestore read rule.
+If the poll fails, the page falls back to the Firestore snapshot. Only point
+`REACT_APP_CREDITS_FEED_URL` at a trusted HTTPS endpoint that should receive Firebase ID tokens.
+Redirects are blocked. Set it to `off` to disable polling.
+
 The document uses native Firestore fields, not a JSON string. The page's reader is
 `src/components/Credits/aiCreditsSchema.js`.
 

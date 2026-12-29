@@ -4,7 +4,8 @@ import { AuthUserContext } from '../Session';
 import * as ROUTES from '../../constants/routes';
 import { canViewCredits } from '../../constants/credits';
 import { subscribeAiCredits } from '../Firebase/creditsService';
-import { SCHEMA_VERSION, normalizeCredits } from './aiCreditsSchema';
+import { FEED_URL, fetchCreditsFeed, overlayFeed } from '../Firebase/creditsFeed';
+import { SCHEMA_VERSION, normalizeCredits, toMillis } from './aiCreditsSchema';
 import { formatAmount, formatCountdown, formatPacific, formatPercent } from './creditsFormat';
 import {
   compareExpiringSoonest,
@@ -288,12 +289,13 @@ const AccountCard = ({ account, now, showCategory }) => (
   </li>
 );
 
-const Dashboard = ({ data, fromCache }) => {
+const Dashboard = ({ data, fromCache, feedFailed }) => {
   const now = useNow();
   const [selected, setSelected] = useState(ALL);
   const [sort, setSort] = useState('expiring');
   const credits = useMemo(() => normalizeCredits(data), [data]);
   const { accounts, categories, updatedAt, updatedBy, staleAfterHours } = credits;
+  const feedUpdatedAt = toMillis(data.feedUpdatedAt);
 
   // A live update can remove the category being viewed.
   const active = categories.some(({ id }) => id === selected) ? selected : ALL;
@@ -316,6 +318,10 @@ const Dashboard = ({ data, fromCache }) => {
         <StatusBadge status={credits.overallStatus} prefix="Overall: " />
         <span>Last updated: {updatedAt !== null ? formatPacific(updatedAt) : 'unknown'}</span>
         {updatedBy && <span>by {updatedBy}</span>}
+        {feedUpdatedAt !== null && feedUpdatedAt !== updatedAt && (
+          <span>qq2 feed updated {formatPacific(feedUpdatedAt)}</span>
+        )}
+        {feedFailed && <span>qq2 feed unavailable; showing last published data</span>}
         {stale && (
           <span className="cr-stale">Stale: no update in over {formatAmount(staleAfterHours)}h</span>
         )}
@@ -408,10 +414,11 @@ const Dashboard = ({ data, fromCache }) => {
 
 const LOADING = { phase: 'loading' };
 
-/** Mounted only for Andrew, so nobody else ever opens the Firestore listener. */
+/** Only Andrew opens the Firestore listener and polls the feed. */
 const LiveCredits = () => {
   const [state, setState] = useState(LOADING);
   const [attempt, setAttempt] = useState(0);
+  const [feed, setFeed] = useState(null);
 
   useEffect(() => {
     setState(LOADING);
@@ -422,6 +429,29 @@ const LiveCredits = () => {
     );
   }, [attempt]);
 
+  useEffect(() => {
+    if (!FEED_URL) return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const entries = await fetchCreditsFeed();
+        if (active) setFeed({ entries });
+      } catch {
+        if (active) setFeed({ failed: true });
+      }
+    };
+    poll();
+    const timer = setInterval(poll, 5 * 60 * 1000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  const data = feed?.entries ? overlayFeed(state.data, feed.entries) : state.data;
+  if (data) {
+    return <Dashboard data={data} fromCache={Boolean(state.data && state.fromCache)} feedFailed={feed?.failed} />;
+  }
   if (state.phase === 'error') {
     return (
       <div className="cr-message" role="alert">
@@ -435,17 +465,14 @@ const LiveCredits = () => {
     );
   }
   // An empty cache says "no document" before the server has answered.
-  if (state.phase === 'loading' || (!state.data && state.fromCache)) {
+  if (state.phase === 'loading' || state.fromCache) {
     return <p className="cr-message" role="status">Waiting for AI credits data...</p>;
   }
-  if (!state.data) {
-    return (
-      <p className="cr-message" role="status">
-        No AI credits data yet. This page fills in as soon as Grok Bot publishes its first update.
-      </p>
-    );
-  }
-  return <Dashboard data={state.data} fromCache={state.fromCache} />;
+  return (
+    <p className="cr-message" role="status">
+      No AI credits data yet. This page fills in as soon as Grok Bot publishes its first update.
+    </p>
+  );
 };
 
 const CreditsPage = () => {
