@@ -11,6 +11,7 @@ import { normalizeCredits, toMillis } from './aiCreditsSchema';
 import { formatCountdown } from './creditsFormat';
 import { expirationOf, urgencyOf } from './creditsExpiry';
 
+jest.mock('../Firebase/firebaseClient', () => ({ auth: { currentUser: null } }));
 jest.mock('../Firebase/creditsService', () => ({ subscribeAiCredits: jest.fn() }));
 jest.mock('../Firebase/creditsFeed', () => ({
   ...jest.requireActual('../Firebase/creditsFeed'),
@@ -69,7 +70,7 @@ const docWith = (account) => ({
 // The documented example must stay valid, so test with it.
 const exampleDoc = () => {
   const markdown = fs.readFileSync(path.join(process.cwd(), 'CREDITS_SCHEMA.md'), 'utf8');
-  return JSON.parse(markdown.split('## Example')[1].match(/```json\n([\s\S]*?)```/)[1]);
+  return JSON.parse(markdown.split('## Example')[1].match(/```json\r?\n([\s\S]*?)```/)[1]);
 };
 
 test('renders nothing while the auth state is loading', () => {

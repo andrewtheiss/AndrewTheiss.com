@@ -1,5 +1,8 @@
 import { overlayFeed } from './creditsFeed';
+import { auth } from './firebaseClient';
 import { normalizeCredits } from '../Credits/aiCreditsSchema';
+
+jest.mock('./firebaseClient', () => ({ auth: { currentUser: null } }));
 
 const earlier = '2026-12-24T21:00:00Z';
 const later = '2026-12-24T22:00:00Z';
@@ -89,25 +92,63 @@ const fetcherFor = (url) => {
   return fetcher;
 };
 
-test.each(['', 'off'])('disables the feed for %j', async (url) => {
-  await expect(fetcherFor(url)()).resolves.toBeNull();
+const originalFetch = global.fetch;
+const getIdToken = jest.fn();
+
+beforeEach(() => {
+  global.fetch = jest.fn();
+  auth.currentUser = { getIdToken };
 });
 
-test('fetches uncached object entries and rejects non-array responses', async () => {
-  const url = 'https://example.com/credits.json';
-  const fetchCreditsFeed = fetcherFor(url);
-  const original = global.fetch;
+afterEach(() => {
+  global.fetch = originalFetch;
+  auth.currentUser = null;
+});
+
+test.each(['', 'off'])('disables the feed for %j', async (url) => {
+  await expect(fetcherFor(url)()).resolves.toBeNull();
+  expect(getIdToken).not.toHaveBeenCalled();
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+const url = 'https://example.com/credits.json';
+
+test('gets a token for each poll, blocks redirects and rejects non-array responses', async () => {
+  const poll = fetcherFor(url);
   const entry = { provider: 'Test' };
-  global.fetch = jest.fn()
+  getIdToken.mockResolvedValueOnce('first').mockResolvedValueOnce('second');
+  global.fetch
     .mockResolvedValueOnce({ ok: true, json: async () => [null, [], 1, entry] })
     .mockResolvedValueOnce({ ok: true, json: async () => ({}) });
-  try {
-    await expect(fetchCreditsFeed()).resolves.toEqual([entry]);
-    expect(global.fetch).toHaveBeenCalledWith(url, expect.objectContaining({
-      cache: 'no-store', signal: expect.any(AbortSignal),
-    }));
-    await expect(fetchCreditsFeed()).rejects.toThrow(/array/);
-  } finally {
-    global.fetch = original;
-  }
+  await expect(poll()).resolves.toEqual([entry]);
+  await expect(poll()).rejects.toThrow(/array/);
+  expect(getIdToken).toHaveBeenCalledTimes(2);
+  expect(global.fetch.mock.calls).toEqual(['first', 'second'].map((token) => [url, {
+    headers: { Authorization: `Bearer ${token}` },
+    redirect: 'error', cache: 'no-store', signal: expect.any(AbortSignal),
+  }]));
+});
+
+test('skips the request when signed out or token retrieval fails', async () => {
+  const poll = fetcherFor(url);
+  getIdToken.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce('');
+  await expect(poll()).rejects.toThrow(/offline/);
+  await expect(poll()).rejects.toThrow(/signed-in/);
+  auth.currentUser = null;
+  await expect(poll()).rejects.toThrow(/signed-in/);
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test('discards a token if the user signs out while obtaining it', async () => {
+  getIdToken.mockResolvedValueOnce('first');
+  const request = fetcherFor(url)();
+  auth.currentUser = null;
+  await expect(request).rejects.toThrow(/signed-in/);
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test('rejects a 401 so the page falls back to Firestore', async () => {
+  getIdToken.mockResolvedValueOnce('expired');
+  global.fetch.mockResolvedValueOnce({ ok: false, status: 401 });
+  await expect(fetcherFor(url)()).rejects.toThrow(/401/);
 });

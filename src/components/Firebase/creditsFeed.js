@@ -1,4 +1,5 @@
 import { SCHEMA_VERSION, STATUSES, toMillis } from '../Credits/aiCreditsSchema';
+import { auth } from './firebaseClient';
 
 const url = process.env.REACT_APP_CREDITS_FEED_URL ?? 'https://172-232-135-212.sslip.io/credits.json';
 export const FEED_URL = url === 'off' ? '' : url;
@@ -10,10 +11,21 @@ const isTimestamp = (v) => hasText(v) && toMillis(v) !== null;
 export const fetchCreditsFeed = async () => {
   if (!FEED_URL) return null;
 
+  const user = auth.currentUser;
+  const token = await user?.getIdToken();
+  if (!hasText(token) || auth.currentUser !== user) {
+    throw new Error('Credits feed requires a signed-in user');
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(FEED_URL, { cache: 'no-store', signal: controller.signal });
+    const response = await fetch(FEED_URL, {
+      headers: { Authorization: `Bearer ${token}` },
+      redirect: 'error',
+      cache: 'no-store',
+      signal: controller.signal,
+    });
     if (!response.ok) throw new Error(`Credits feed returned ${response.status}`);
     const feed = await response.json();
     if (!Array.isArray(feed)) throw new Error('Expected an array from the credits feed');
