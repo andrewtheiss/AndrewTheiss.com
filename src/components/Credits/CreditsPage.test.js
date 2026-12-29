@@ -6,20 +6,30 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import CreditsPage from './CreditsPage';
 import { AuthUserContext } from '../Session';
 import { subscribeAiCredits } from '../Firebase/creditsService';
+import { fetchCreditsFeed } from '../Firebase/creditsFeed';
 import { normalizeCredits, toMillis } from './aiCreditsSchema';
 import { formatCountdown } from './creditsFormat';
 import { expirationOf, urgencyOf } from './creditsExpiry';
 
 jest.mock('../Firebase/creditsService', () => ({ subscribeAiCredits: jest.fn() }));
+jest.mock('../Firebase/creditsFeed', () => ({
+  ...jest.requireActual('../Firebase/creditsFeed'),
+  FEED_URL: 'https://example.com/credits.json',
+  fetchCreditsFeed: jest.fn(),
+}));
 
 const NOW = Date.parse('2026-12-24T23:30:00Z');
 const unsubscribe = jest.fn();
 let emit;
 let fail;
+let publishFeed;
 
 beforeEach(() => {
   jest.useFakeTimers('modern');
   jest.setSystemTime(NOW);
+  fetchCreditsFeed.mockImplementation(() => new Promise((resolve) => {
+    publishFeed = resolve;
+  }));
   unsubscribe.mockClear();
   subscribeAiCredits.mockReset();
   subscribeAiCredits.mockImplementation((cb, onError) => {
@@ -72,6 +82,7 @@ test('signed-out visitors get a sign-in link that returns to /credits', () => {
   renderAs({ auth: false, loading: false, user: null });
   expect(screen.getByText('Sign in to view AI credits')).toBeInTheDocument();
   expect(subscribeAiCredits).not.toHaveBeenCalled();
+  expect(fetchCreditsFeed).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('link', { name: 'Sign in' }));
   expect(screen.getByText('from: /credits')).toBeInTheDocument();
 });
@@ -80,6 +91,35 @@ test('other signed-in users are turned away without a Firestore subscription', (
   renderAsEmail('cnufable7@gmail.com');
   expect(screen.getByRole('alert')).toHaveTextContent(/unauthorized/i);
   expect(subscribeAiCredits).not.toHaveBeenCalled();
+  expect(fetchCreditsFeed).not.toHaveBeenCalled();
+});
+
+test('polls qq2 every five minutes, falls back to Firestore on failure and stops on leave', async () => {
+  const { unmount } = renderAsAndrew();
+  emit(docWith({ id: 'test', usage: { remaining: 50, unit: 'requests' } }));
+  await act(async () => {
+    publishFeed([{ id: 'test', remaining: 25, updated_at: '2026-12-24T23:30:00Z' }]);
+  });
+  expect(screen.getByText('qq2 feed updated Dec 24, 2026, 3:30 PM PT')).toBeInTheDocument();
+  expect(screen.getByText('25 requests remaining')).toBeInTheDocument();
+
+  fetchCreditsFeed.mockRejectedValueOnce(new Error('offline'));
+  await act(async () => { jest.advanceTimersByTime(5 * 60 * 1000); });
+  expect(fetchCreditsFeed).toHaveBeenCalledTimes(2);
+  expect(screen.getByText('qq2 feed unavailable; showing last published data')).toBeInTheDocument();
+  expect(screen.getByText('50 requests remaining')).toBeInTheDocument();
+
+  unmount();
+  jest.advanceTimersByTime(5 * 60 * 1000);
+  expect(fetchCreditsFeed).toHaveBeenCalledTimes(2);
+});
+
+test('shows qq2 accounts when the Firestore listener fails', async () => {
+  renderAsAndrew();
+  fail({ code: 'unavailable' });
+  await act(async () => { publishFeed([{ id: 'new', provider: 'New provider' }]); });
+  expect(screen.getByRole('heading', { name: 'New provider' })).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('Andrew sees the documented example, live updates, and unsubscribes on leave', () => {
